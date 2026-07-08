@@ -28,11 +28,13 @@ public class SystemUserService {
                 .orElseThrow(() -> new SystemUserNotFoundException("SystemUserNotFoundException"));
     }
 
-    public SystemUser createUser(SystemUser user) {
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        System.out.println("ENCODED password saved: [" + user.getPassword() + "]");
-        return systemUserRepository.save(user);
+   public SystemUser createUser(SystemUser user) {
+    if (systemUserRepository.findByUsername(user.getUsername()).isPresent()) {
+        throw new IllegalArgumentException("Username already registered");
     }
+    user.setPassword(passwordEncoder.encode(user.getPassword()));
+    return systemUserRepository.save(user);
+}
 
     public SystemUser updateUser(Long id, SystemUser updatedUser) {
         SystemUser existing = systemUserRepository.findById(id)
