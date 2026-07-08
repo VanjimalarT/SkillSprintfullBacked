@@ -49,12 +49,12 @@ AuthenticationManager authenticationManager;
 
 @PostMapping("/register")
 public ResponseEntity<?> register(@Valid @RequestBody SystemUser user) {
-    System.out.println("RAW password from request: [" + user.getPassword() + "]");
-    systemUserService.createUser(user); // createUser() already encodes the password
-
-    Map<String, Object> response = new HashMap<>();
-    response.put("message", "Registration successful");
-    return ResponseEntity.ok(response);
+    try {
+        systemUserService.createUser(user);
+        return ResponseEntity.ok(Map.of("message", "Registration successful"));
+    } catch (IllegalArgumentException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", e.getMessage()));
+    }
 }
     @PostMapping("/login")
 public ResponseEntity<?> login(@RequestBody SystemUser user) {
